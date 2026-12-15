@@ -581,17 +581,17 @@
             "candidate-card bg-surface-container-lowest rounded-3xl p-space-lg shadow-md flex items-center justify-between gap-space-md transition-all duration-200"
           );
 
-          const left = createElement("div", "flex items-center gap-space-md min-w-0");
+          const left = createElement("div", "flex flex-col items-start gap-space-sm min-w-0 flex-1");
 
           if (foto) {
             const img = document.createElement("img");
             img.src = foto;
             img.alt = nama;
-            img.className = "w-16 h-16 rounded-2xl object-cover shrink-0 bg-surface-container";
+            img.className = "w-32 h-32 rounded-2xl object-cover shrink-0 bg-surface-container";
             img.onerror = function () {
               const fallback = createElement(
                 "div",
-                "w-16 h-16 rounded-2xl shrink-0 bg-primary-fixed text-on-primary-fixed font-headline-sm flex items-center justify-center",
+                "w-32 h-32 rounded-2xl shrink-0 bg-primary-fixed text-on-primary-fixed font-headline-lg flex items-center justify-center",
                 nama.slice(0, 2).toUpperCase()
               );
               img.replaceWith(fallback);
@@ -600,13 +600,13 @@
           } else {
             const fallback = createElement(
               "div",
-              "w-16 h-16 rounded-2xl shrink-0 bg-primary-fixed text-on-primary-fixed font-headline-sm flex items-center justify-center",
+              "w-32 h-32 rounded-2xl shrink-0 bg-primary-fixed text-on-primary-fixed font-headline-lg flex items-center justify-center",
               nama.slice(0, 2).toUpperCase()
             );
             left.appendChild(fallback);
           }
 
-          const info = createElement("div", "flex flex-col items-start gap-space-xs min-w-0");
+          const info = createElement("div", "flex flex-col items-start gap-space-xs min-w-0 w-full");
           const badge = createElement(
             "span",
             "px-3 py-1 rounded-full font-label-sm text-label-sm " + getBadgeStyle(idx),
