@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>E Voting Pilos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-dim": "#dbdad7",
+            "on-background": "#1b1c1a",
+            "primary-fixed": "#e4dfff",
+            "on-tertiary-fixed": "#002117",
+            "on-surface": "#1b1c1a",
+            "tertiary-fixed": "#99f4d3",
+            "on-error-container": "#93000a",
+            "surface-container": "#efeeeb",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#6d3643",
+            "inverse-on-surface": "#f2f0ed",
+            "on-secondary-container": "#7a414e",
+            "secondary-fixed": "#ffd9df",
+            "on-primary": "#ffffff",
+            "surface-container-highest": "#e4e2df",
+            "on-error": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "secondary-container": "#feb2c1",
+            "on-secondary": "#ffffff",
+            "surface-tint": "#5c4fb5",
+            "inverse-primary": "#c7bfff",
+            "tertiary-fixed-dim": "#7dd8b7",
+            "on-tertiary-fixed-variant": "#00513d",
+            "inverse-surface": "#30312f",
+            "on-secondary-fixed": "#370b18",
+            "outline": "#787583",
+            "surface-bright": "#fbf9f6",
+            "tertiary-container": "#228368",
+            "error": "#ba1a1a",
+            "on-primary-fixed-variant": "#44369c",
+            "on-primary-container": "#fffbff",
+            "primary": "#594db3",
+            "surface-container-lowest": "#ffffff",
+            "background": "#fbf9f6",
+            "surface-variant": "#e4e2df",
+            "tertiary": "#006950",
+            "secondary-fixed-dim": "#feb2c1",
+            "on-tertiary-container": "#f5fff8",
+            "on-surface-variant": "#474552",
+            "secondary": "#884d5a",
+            "on-primary-fixed": "#180065",
+            "outline-variant": "#c9c4d4",
+            "surface": "#fbf9f6",
+            "surface-container-high": "#eae8e5",
+            "primary-container": "#7266cd",
+            "primary-fixed-dim": "#c7bfff",
+            "surface-container-low": "#f5f3f0"
+          },
+          spacing: {
+            "gutter": "1rem",
+            "space-lg": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin": "1.25rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2rem"
+          },
+          fontFamily: {
+            "headline-md": ["Plus Jakarta Sans", "sans-serif"],
+            "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "display-lg-mobile": ["Plus Jakarta Sans", "sans-serif"],
+            "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "body-md": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "display-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "label-md": ["Plus Jakarta Sans", "sans-serif"]
+          },
+          fontSize: {
+            "headline-md": ["22px", { lineHeight: "30px", letterSpacing: "-0.01em", fontWeight: "600" }],
+            "label-lg": ["15px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "display-lg-mobile": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "body-lg": ["17px", { lineHeight: "26px", fontWeight: "400" }],
+            "body-md": ["15px", { lineHeight: "22px", fontWeight: "400" }],
+            "body-sm": ["13px", { lineHeight: "18px", fontWeight: "400" }],
+            "display-lg": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "label-sm": ["11px", { lineHeight: "16px", letterSpacing: "0.02em", fontWeight: "600" }],
+            "headline-lg": ["28px", { lineHeight: "36px", letterSpacing: "-0.01em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "26px", fontWeight: "600" }],
+            "label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "600" }]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      z-index: 9999999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity .7s ease;
+    }
+
+    #splash-screen video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    #splash-screen.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @layer base {
+      html, body {
+        width: 100vw;
+        margin: 0;
+        padding: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+        min-height: max(884px, 100dvh);
+      }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface flex flex-col">
+  <div id="splash-screen">
+    <video id="splash-video" autoplay muted playsinline preload="auto">
+      <source
+        src="https://www.image2url.com/r2/default/videos/1795487837700-5777e106-1ead-434b-a963-710f36aa12fc.mp4"
+        type="video/mp4">
+    </video>
+  </div>
+
+  <header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+    <div class="h-16 px-margin flex items-center justify-between max-w-[840px] mx-auto w-full">
+      <div class="w-8"></div>
+      <h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">E Voting Pilos</h1>
+      <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+        <span class="material-symbols-outlined text-on-primary text-[18px]">how_to_vote</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex flex-col relative w-full max-w-[840px] mx-auto px-margin pt-16 pb-safe bg-surface min-h-screen">
+
+    <!-- 1. LAYAR PEMINDAI BARCODE REAL-TIME -->
+    <section id="screen-scanner" class="flex flex-col w-full gap-space-xl py-space-lg">
+      <div class="flex flex-col items-center justify-center w-full pt-space-md gap-4">
+        <div id="viewfinder" role="button" tabindex="0" aria-label="Area Pemindai Kamera"
+          class="relative w-full max-w-[280px] aspect-square rounded-[28px] bg-surface-container-lowest shadow-[0_12px_32px_-8px_rgba(89,77,179,0.14)] overflow-hidden flex items-center justify-center cursor-pointer">
+          
+          <video id="camera-preview" class="hidden absolute inset-0 w-full h-full object-cover" playsinline muted></video>
+
+          <div id="viewfinder-tint" class="absolute inset-0 bg-gradient-to-br from-primary-fixed/20 via-transparent to-secondary-fixed/15 pointer-events-none z-10"></div>
+          <div class="relative w-48 h-48 flex items-center justify-center pointer-events-none z-10">
+            <svg class="absolute inset-0 w-full h-full text-primary-fixed-dim drop-shadow" fill="none" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 36V20C8 13.3726 13.3726 8 20 8H36" stroke="currentColor" stroke-linecap="round" stroke-width="5"></path>
+              <path d="M156 8H172C178.627 8 184 13.3726 184 20V36" stroke="currentColor" stroke-linecap="round" stroke-width="5"></path>
+              <path d="M8 156V172C8 178.627 13.3726 184 20 184H36" stroke="currentColor" stroke-linecap="round" stroke-width="5"></path>
+              <path d="M156 184H172C178.627 184 184 178.627 184 172V156" stroke="currentColor" stroke-linecap="round" stroke-width="5"></path>
+            </svg>
+            <div id="scan-beam" class="absolute left-4 right-4 h-1 rounded-full bg-primary shadow-[0_0_12px_rgba(89,77,179,0.85)] transition-all duration-1000 ease-in-out" style="top: 24px;"></div>
+            <span id="scanner-placeholder-icon" class="material-symbols-outlined text-[64px] text-primary/35 select-none">qr_code_scanner</span>
+          </div>
+        </div>
+
+        <button id="open-camera-btn" type="button"
+          class="px-5 py-2.5 rounded-full bg-primary-fixed text-on-primary-fixed font-label-md text-label-md hover:bg-primary-fixed-dim active:scale-95 transition-all flex items-center gap-2 cursor-pointer shadow-sm">
+          <span id="open-camera-icon" class="material-symbols-outlined text-[18px]">photo_camera</span>
+          <span id="open-camera-label">Aktifkan Kamera</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col w-full max-w-[340px] mx-auto gap-space-lg">
+        <div id="scanner-error" class="hidden rounded-2xl bg-error-container text-on-error-container px-4 py-3 text-body-sm font-medium text-center"></div>
+        <div class="relative w-full">
+          <input id="voter-code-input" autocomplete="off" type="text" placeholder="Atau masukkan kode pemilih"
+            class="w-full h-14 px-space-lg rounded-[16px] bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md shadow-[0_4px_16px_-2px_rgba(89,77,179,0.08)] focus:outline-none focus:bg-primary-fixed/15 focus:shadow-[0_6px_20px_-2px_rgba(89,77,179,0.18)] transition-all duration-200 text-center" />
+        </div>
+        <button id="next-btn" type="button"
+          class="w-full h-14 rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-[0_8px_24px_-4px_rgba(89,77,179,0.35)] hover:bg-primary-container active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-space-sm cursor-pointer disabled:opacity-60">
+          <span id="next-btn-label">Lanjut</span>
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. LAYAR PILIHAN KANDIDAT -->
+    <section id="screen-voting" class="hidden flex flex-col w-full gap-space-lg py-space-lg">
+      <div class="bg-primary-fixed/60 rounded-3xl p-space-md px-space-lg flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="font-label-sm text-label-sm text-on-primary-fixed-variant">Pemilih Terverifikasi</p>
+          <p id="voter-name-display" class="font-headline-sm text-headline-sm text-on-primary-fixed truncate">-</p>
+          <p id="voter-class-display" class="font-body-sm text-body-sm text-on-surface-variant truncate">-</p>
+        </div>
+        <button id="cancel-voter-btn" type="button" class="shrink-0 px-3.5 py-2 rounded-full bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm active:scale-95 transition-all">
+          Ganti
+        </button>
+      </div>
+
+      <div id="candidate-list" class="flex flex-col gap-space-lg">
+        <div class="text-center py-8 text-on-surface-variant">Memuat daftar kandidat...</div>
+      </div>
+    </section>
+
+    <!-- 3. LAYAR TERIMA KASIH -->
+    <section id="screen-thankyou" class="hidden flex flex-col w-full items-center justify-center text-center py-20 px-4">
+      <div id="thank-you-badge" class="relative flex items-center justify-center transition-transform duration-500 ease-out scale-95 opacity-0">
+        <span class="absolute -top-2 -right-3 w-3.5 h-3.5 rounded-full bg-secondary-fixed animate-bounce"></span>
+        <span class="absolute -bottom-1 -left-3 w-2.5 h-2.5 rounded-full bg-primary-fixed animate-pulse"></span>
+        <span class="absolute top-3 -left-5 w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+        <div class="w-28 h-28 rounded-full bg-tertiary-fixed flex items-center justify-center shadow-md">
+          <svg aria-hidden="true" class="w-14 h-14 text-on-tertiary-fixed-variant" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" viewBox="0 0 24 24">
+            <path d="M5 13l4 4L19 7"></path>
+          </svg>
+        </div>
+      </div>
+      <h2 class="font-display-lg-mobile text-display-lg-mobile text-on-surface mt-8">Terima Kasih!</h2>
+      <p class="font-body-lg text-body-lg text-on-surface-variant mt-3 max-w-xs">
+        Suara Anda telah berhasil tercatat.
+      </p>
+      <p id="thankyou-countdown" class="font-label-md text-label-md text-primary mt-2">
+        Membuka pemindai berikutnya dalam 3 detik...
+      </p>
+      <button id="next-voter-btn" type="button"
+        class="mt-8 w-full max-w-[300px] h-14 rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-[0_8px_24px_-4px_rgba(89,77,179,0.35)] hover:bg-primary-container active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer">
+        <span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+        <span id="next-voter-label">Pemilih Berikutnya (3)</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- DIALOG KONFIRMASI PILIHAN -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-on-surface/45 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="w-full max-w-[360px] rounded-3xl bg-surface-container-lowest p-6 shadow-2xl flex flex-col gap-5">
+      <div class="text-center">
+        <p class="font-label-sm text-label-sm text-primary">Konfirmasi Pilihan</p>
+        <h3 class="font-headline-md text-headline-md text-on-surface mt-1">Simpan Suara Anda?</h3>
+        <p class="font-body-md text-body-md text-on-surface-variant mt-2">
+          Anda akan memilih kandidat nomor <strong id="confirm-no">01</strong>:
+          <strong id="confirm-name" class="text-on-surface">-</strong>.
+        </p>
+      </div>
+      <div class="flex gap-3">
+        <button id="confirm-cancel-btn" type="button"
+          class="flex-1 h-12 rounded-full bg-surface-container text-on-surface font-label-lg text-label-lg active:scale-95 transition-all">
+          Batal
+        </button>
+        <button id="confirm-submit-btn" type="button"
+          class="flex-1 h-12 rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-md active:scale-95 transition-all disabled:opacity-60">
+          Ya, Pilih
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TEMPELKAN URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA DI BAWAH INI:
+    // =========================================================================
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxV0trFHuBTbzmZIH0Cw-q3YNljrn_S14wyz2r8AHt_Gi-rRp59Eh0dbmwA0UI6EkyTQg/exec";
+
+    (function () {
+      const state = {
+        kodePemilih: "",
+        siswa: null,
+        kandidatList: [],
+        selectedCandidate: null,
+        thankYouTimer: null,
+        zxingReader: null,
+        isCameraActive: false,
+        isProcessingScan: false,
+        isSubmitting: false,
+        lastRejectedCode: "",
+        lastRejectedTime: 0
+      };
+
+      const splashVideo = document.getElementById("splash-video");
+      const splashScreen = document.getElementById("splash-screen");
+      let splashClosed = false;
+
+      const screenScanner = document.getElementById("screen-scanner");
+      const screenVoting = document.getElementById("screen-voting");
+      const screenThankyou = document.getElementById("screen-thankyou");
+
+      const viewfinderEl = document.getElementById("viewfinder");
+      const viewfinderTint = document.getElementById("viewfinder-tint");
+      const cameraPreview = document.getElementById("camera-preview");
+      const placeholderIcon = document.getElementById("scanner-placeholder-icon");
+      const openCameraBtn = document.getElementById("open-camera-btn");
+      const openCameraIcon = document.getElementById("open-camera-icon");
+      const openCameraLabel = document.getElementById("open-camera-label");
+      const beam = document.getElementById("scan-beam");
+
+      const voterInput = document.getElementById("voter-code-input");
+      const nextBtn = document.getElementById("next-btn");
+      const nextBtnLabel = document.getElementById("next-btn-label");
+      const scannerError = document.getElementById("scanner-error");
+
+      const voterNameDisplay = document.getElementById("voter-name-display");
+      const voterClassDisplay = document.getElementById("voter-class-display");
+      const cancelVoterBtn = document.getElementById("cancel-voter-btn");
+      const candidateListEl = document.getElementById("candidate-list");
+
+      const confirmModal = document.getElementById("confirm-modal");
+      const confirmNoEl = document.getElementById("confirm-no");
+      const confirmNameEl = document.getElementById("confirm-name");
+      const confirmCancelBtn = document.getElementById("confirm-cancel-btn");
+      const confirmSubmitBtn = document.getElementById("confirm-submit-btn");
+
+      const thankYouBadge = document.getElementById("thank-you-badge");
+      const thankYouCountdownEl = document.getElementById("thankyou-countdown");
+      const nextVoterBtn = document.getElementById("next-voter-btn");
+      const nextVoterLabel = document.getElementById("next-voter-label");
+
+      if (window.ZXing && window.ZXing.BrowserMultiFormatReader) {
+        try {
+          state.zxingReader = new window.ZXing.BrowserMultiFormatReader();
+        } catch (e) {
+          state.zxingReader = null;
+        }
+      }
+
+      function playScanBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.12);
+        } catch (e) {}
+      }
+
+      let movingDown = true;
+      setInterval(() => {
+        if (!beam) return;
+        beam.style.top = movingDown ? "164px" : "24px";
+        movingDown = !movingDown;
+      }, 1100);
+
+      async function startLiveCamera() {
+        if (state.isCameraActive) return;
+
+        if (!state.zxingReader) {
+          showError("Library pemindai gagal dimuat. Periksa koneksi internet Anda.");
+          return;
+        }
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showError("Browser ini tidak mendukung akses kamera langsung.");
+          return;
+        }
+
+        showError("");
+        openCameraLabel.textContent = "Membuka Kamera...";
+
+        try {
+          state.isCameraActive = true;
+          cameraPreview.classList.remove("hidden");
+          placeholderIcon.classList.add("hidden");
+          viewfinderTint.classList.add("hidden");
+          openCameraIcon.textContent = "videocam_off";
+          openCameraLabel.textContent = "Matikan Kamera";
+
+          await state.zxingReader.decodeFromConstraints(
+            {
+              audio: false,
+              video: { facingMode: { ideal: "environment" } }
+            },
+            cameraPreview,
+            (result, err) => {
+              if (!result || state.isProcessingScan) return;
+
+              const scannedCode = String(result.getText() || "").trim();
+              if (!scannedCode) return;
+
+              const now = Date.now();
+              if (
+                scannedCode === state.lastRejectedCode &&
+                now - state.lastRejectedTime < 2500
+              ) {
+                return;
+              }
+
+              playScanBeep();
+              if (navigator.vibrate) {
+                try { navigator.vibrate(100); } catch (e) {}
+              }
+
+              submitBarcode(scannedCode);
+            }
+          );
+        } catch (error) {
+          stopLiveCamera();
+          const errName = error && error.name ? error.name : "";
+          if (errName === "NotAllowedError" || errName === "PermissionDeniedError") {
+            showError("Izin kamera ditolak. Harap izinkan akses kamera di browser Anda.");
+          } else if (errName === "NotFoundError") {
+            showError("Kamera tidak ditemukan pada perangkat ini.");
+          } else {
+            showError("Gagal mengakses kamera. Pastikan halaman dibuka melalui HTTPS.");
+          }
+        }
+      }
+
+      function stopLiveCamera() {
+        if (state.zxingReader) {
+          try { state.zxingReader.reset(); } catch (e) {}
+        }
+        state.isCameraActive = false;
+        cameraPreview.classList.add("hidden");
+        placeholderIcon.classList.remove("hidden");
+        viewfinderTint.classList.remove("hidden");
+        openCameraIcon.textContent = "photo_camera";
+        openCameraLabel.textContent = "Aktifkan Kamera";
+      }
+
+      function closeSplash() {
+        if (splashClosed) return;
+        splashClosed = true;
+
+        splashScreen.classList.add("hide");
+        setTimeout(() => {
+          splashScreen.remove();
+          startLiveCamera();
+        }, 700);
+      }
+
+      splashVideo.addEventListener("ended", closeSplash);
+      splashVideo.addEventListener("error", closeSplash);
+
+      const splashLoadTimer = setTimeout(() => {
+        if (splashVideo.paused || splashVideo.readyState < 2) {
+          closeSplash();
+        }
+      }, 15000);
+
+      splashVideo.addEventListener("playing", () => {
+        clearTimeout(splashLoadTimer);
+      }, { once: true });
+
+      splashVideo.play().catch(() => {
+        closeSplash();
+      });
+
+      function clearThankYouTimer() {
+        if (state.thankYouTimer) {
+          clearInterval(state.thankYouTimer);
+          state.thankYouTimer = null;
+        }
+      }
+
+      function startThankYouCountdown() {
+        clearThankYouTimer();
+        let secondsLeft = 3;
+        thankYouCountdownEl.textContent = "Membuka pemindai berikutnya dalam " + secondsLeft + " detik...";
+        nextVoterLabel.textContent = "Pemilih Berikutnya (" + secondsLeft + ")";
+
+        state.thankYouTimer = setInterval(() => {
+          secondsLeft -= 1;
+          if (secondsLeft > 0) {
+            thankYouCountdownEl.textContent = "Membuka pemindai berikutnya dalam " + secondsLeft + " detik...";
+            nextVoterLabel.textContent = "Pemilih Berikutnya (" + secondsLeft + ")";
+          } else {
+            clearThankYouTimer();
+            resetToScanner(true);
+          }
+        }, 1000);
+      }
+
+      function showScreen(name) {
+        screenScanner.classList.toggle("hidden", name !== "scanner");
+        screenVoting.classList.toggle("hidden", name !== "voting");
+        screenThankyou.classList.toggle("hidden", name !== "thankyou");
+
+        if (name === "thankyou") {
+          thankYouBadge.classList.remove("scale-100", "opacity-100");
+          thankYouBadge.classList.add("scale-95", "opacity-0");
+          requestAnimationFrame(() => {
+            thankYouBadge.classList.remove("scale-95", "opacity-0");
+            thankYouBadge.classList.add("scale-100", "opacity-100");
+          });
+          startThankYouCountdown();
+        } else {
+          clearThankYouTimer();
+        }
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          scannerError.classList.add("hidden");
+          scannerError.textContent = "";
+          return;
+        }
+        scannerError.textContent = msg;
+        scannerError.classList.remove("hidden");
+      }
+
+      function setValidationLoading(loading) {
+        nextBtn.disabled = loading;
+        nextBtnLabel.textContent = loading ? "Memeriksa..." : "Lanjut";
+      }
+
+      function formatPhotoUrl(url) {
+        if (!url) return "";
+        const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+        if (match && url.includes("drive.google.com")) {
+          return "https://lh3.googleusercontent.com/d/" + match[1];
+        }
+        return url;
+      }
+
+      function getBadgeStyle(index) {
+        const styles = [
+          "bg-primary-fixed text-on-primary-fixed",
+          "bg-tertiary-fixed text-on-tertiary-fixed",
+          "bg-secondary-fixed text-on-secondary-fixed"
+        ];
+        return styles[index % styles.length];
+      }
+
+      function createElement(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (typeof text === "string") el.textContent = text;
+        return el;
+      }
+
+      function renderKandidat(kandidatData) {
+        state.kandidatList = Array.isArray(kandidatData) ? kandidatData : [];
+        candidateListEl.innerHTML = "";
+
+        if (state.kandidatList.length === 0) {
+          const empty = createElement("div", "text-center py-8 text-on-surface-variant", "Belum ada data kandidat di tab Kandidat.");
+          candidateListEl.appendChild(empty);
+          return;
+        }
+
+        state.kandidatList.forEach((k, idx) => {
+          const rawNoUrut = String(k.noUrut || idx + 1).trim();
+          const displayNoUrut = rawNoUrut.padStart(2, "0");
+          const nama = String(k.nama || "Kandidat");
+          const foto = formatPhotoUrl(String(k.foto || ""));
+
+          const card = createElement(
+            "div",
+            "candidate-card bg-surface-container-lowest rounded-3xl p-space-lg shadow-md flex items-center justify-between gap-space-md transition-all duration-200"
+          );
+
+          const left = createElement("div", "flex items-center gap-space-md min-w-0");
+
+          if (foto) {
+            const img = document.createElement("img");
+            img.src = foto;
+            img.alt = nama;
+            img.className = "w-16 h-16 rounded-2xl object-cover shrink-0 bg-surface-container";
+            img.onerror = function () {
+              const fallback = createElement(
+                "div",
+                "w-16 h-16 rounded-2xl shrink-0 bg-primary-fixed text-on-primary-fixed font-headline-sm flex items-center justify-center",
+                nama.slice(0, 2).toUpperCase()
+              );
+              img.replaceWith(fallback);
+            };
+            left.appendChild(img);
+          } else {
+            const fallback = createElement(
+              "div",
+              "w-16 h-16 rounded-2xl shrink-0 bg-primary-fixed text-on-primary-fixed font-headline-sm flex items-center justify-center",
+              nama.slice(0, 2).toUpperCase()
+            );
+            left.appendChild(fallback);
+          }
+
+          const info = createElement("div", "flex flex-col items-start gap-space-xs min-w-0");
+          const badge = createElement(
+            "span",
+            "px-3 py-1 rounded-full font-label-sm text-label-sm " + getBadgeStyle(idx),
+            displayNoUrut
+          );
+          const title = createElement(
+            "h2",
+            "font-headline-sm text-headline-sm text-on-surface truncate w-full",
+            nama
+          );
+          info.appendChild(badge);
+          info.appendChild(title);
+          left.appendChild(info);
+
+          const btn = createElement(
+            "button",
+            "pilih-btn shrink-0 px-5 py-2.5 rounded-full bg-primary text-on-primary font-label-lg text-label-lg shadow-sm active:scale-95 transition-all duration-150",
+            "Pilih"
+          );
+          btn.type = "button";
+          btn.addEventListener("click", function () {
+            openConfirmDialog({ rawNoUrut: rawNoUrut, displayNoUrut: displayNoUrut, nama: nama });
+          });
+
+          card.appendChild(left);
+          card.appendChild(btn);
+          candidateListEl.appendChild(card);
+        });
+      }
+
+      function handleValidasi(res) {
+        setValidationLoading(false);
+        state.isProcessingScan = false;
+
+        if (res && res.valid) {
+          showError("");
+          state.lastRejectedCode = "";
+          state.siswa = res;
+          voterNameDisplay.textContent = res.nama || "-";
+          voterClassDisplay.textContent = res.kelas || "-";
+          stopLiveCamera();
+          showScreen("voting");
+        } else {
+          state.lastRejectedCode = state.kodePemilih;
+          state.lastRejectedTime = Date.now();
+          const pesanError = (res && (res.pesan || res.message)) || "Kode pemilih tidak valid atau sudah digunakan.";
+          showError(pesanError);
+        }
+      }
+
+      function handleSelesai(res) {
+        state.isSubmitting = false;
+        confirmSubmitBtn.disabled = false;
+        confirmSubmitBtn.textContent = "Ya, Pilih";
+        confirmCancelBtn.disabled = false;
+
+        const isSuccess = res && (res.sukses === true || res.success === true);
+        if (isSuccess) {
+          confirmModal.classList.add("hidden");
+          showScreen("thankyou");
+        } else {
+          confirmModal.classList.add("hidden");
+          resetToScanner(true);
+          const pesanError = (res && (res.pesan || res.message)) || "Gagal menyimpan suara. Silakan coba lagi.";
+          showError(pesanError);
+        }
+      }
+
+      function isApiConfigured() {
+        return GAS_API_URL && !GAS_API_URL.includes("GANTI_DENGAN_ID_DEPLOYMENT_ANDA");
+      }
+
+      async function submitBarcode(rawCode) {
+        const kode = String(rawCode || "").trim();
+        if (!kode) {
+          voterInput.focus();
+          showError("Masukkan kode pemilih terlebih dahulu.");
+          return;
+        }
+        if (!isApiConfigured()) {
+          showError("URL API Google Apps Script belum diatur di file index.html.");
+          return;
+        }
+        if (state.isProcessingScan) return;
+
+        state.isProcessingScan = true;
+        state.kodePemilih = kode;
+        voterInput.value = kode;
+        showError("");
+        setValidationLoading(true);
+
+        try {
+          const url = GAS_API_URL + "?action=cekBarcode&kode=" + encodeURIComponent(kode);
+          const response = await fetch(url);
+          const data = await response.json();
+          handleValidasi(data);
+        } catch (err) {
+          setValidationLoading(false);
+          state.isProcessingScan = false;
+          showError("Gagal terhubung ke server Spreadsheet: " + err.message);
+        }
+      }
+
+      function openConfirmDialog(candidate) {
+        state.selectedCandidate = candidate;
+        confirmNoEl.textContent = candidate.displayNoUrut;
+        confirmNameEl.textContent = candidate.nama;
+        confirmModal.classList.remove("hidden");
+      }
+
+      confirmCancelBtn.addEventListener("click", function () {
+        if (state.isSubmitting) return;
+        confirmModal.classList.add("hidden");
+      });
+
+      confirmSubmitBtn.addEventListener("click", async function () {
+        if (!state.selectedCandidate || state.isSubmitting) return;
+        state.isSubmitting = true;
+        confirmSubmitBtn.disabled = true;
+        confirmCancelBtn.disabled = true;
+        confirmSubmitBtn.textContent = "Menyimpan...";
+
+        try {
+          // Menggunakan text/plain agar terhindar dari CORS preflight browser
+          const response = await fetch(GAS_API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify({
+              action: "simpanSuara",
+              kode: state.kodePemilih,
+              noUrut: state.selectedCandidate.rawNoUrut
+            })
+          });
+          const data = await response.json();
+          handleSelesai(data);
+        } catch (err) {
+          state.isSubmitting = false;
+          confirmSubmitBtn.disabled = false;
+          confirmCancelBtn.disabled = false;
+          confirmSubmitBtn.textContent = "Ya, Pilih";
+          confirmModal.classList.add("hidden");
+          showError("Gagal menyimpan suara: " + err.message);
+        }
+      });
+
+      nextBtn.addEventListener("click", function () {
+        submitBarcode(voterInput.value);
+      });
+
+      voterInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitBarcode(voterInput.value);
+        }
+      });
+
+      function resetToScanner(autoLaunchCamera) {
+        clearThankYouTimer();
+        state.kodePemilih = "";
+        state.siswa = null;
+        state.selectedCandidate = null;
+        state.isProcessingScan = false;
+        state.lastRejectedCode = "";
+        voterInput.value = "";
+        showError("");
+        setValidationLoading(false);
+        showScreen("scanner");
+        if (autoLaunchCamera) {
+          startLiveCamera();
+        } else {
+          stopLiveCamera();
+        }
+      }
+
+      openCameraBtn.addEventListener("click", function () {
+        if (state.isCameraActive) {
+          stopLiveCamera();
+        } else {
+          startLiveCamera();
+        }
+      });
+
+      viewfinderEl.addEventListener("click", function () {
+        if (!state.isCameraActive) {
+          startLiveCamera();
+        }
+      });
+
+      cancelVoterBtn.addEventListener("click", function () {
+        resetToScanner(true);
+      });
+
+      nextVoterBtn.addEventListener("click", function () {
+        resetToScanner(true);
+      });
+
+      // Muat daftar kandidat saat halaman terbuka
+      window.addEventListener("DOMContentLoaded", async function () {
+        if (!isApiConfigured()) {
+          showError("URL GAS_API_URL belum diisi pada kode index.html.");
+          return;
+        }
+        try {
+          const response = await fetch(GAS_API_URL + "?action=getKandidat");
+          const data = await response.json();
+          renderKandidat(data);
+        } catch (err) {
+          const msg = "Gagal memuat data kandidat dari Spreadsheet.";
+          candidateListEl.innerHTML = '<div class="text-center py-8 text-error px-4">' + msg + '</div>';
+          showError(msg);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
